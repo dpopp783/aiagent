@@ -1,5 +1,25 @@
 import os
 import subprocess
+from google.genai import types
+
+schema_run_python_file = types.FunctionDeclaration(
+    name="run_python_file",
+    description="Execute a python file, constrained to the working directory. Execution has a maximum runtime of 30 seconds. Any nonzero exit codes will be returned. Read the contents of stdout and stderr.",
+    parameters=types.Schema(
+        type=types.Type.OBJECT,
+        properties={
+            "file_path": types.Schema(
+                type=types.Type.STRING,
+                description="The path to the python file to be executed, relative to the working directory.",
+            ),
+            "args": types.Schema(
+                type=types.Type.ARRAY,
+                items=types.Schema(type=types.Type.STRING, description="An argument to pass to the python file to be executed."),
+                description="An optional array of arguments to pass to the executed file."
+            )
+        },
+    ),
+)
 
 def run_python_file(working_directory, file_path, args=[]):
     try:
