@@ -7,6 +7,7 @@ from functions.get_files_info import schema_get_files_info
 from functions.get_file_content import schema_get_file_content
 from functions.run_python_file import schema_run_python_file
 from functions.write_file import schema_write_file
+from functions.call_function import call_function
 
 
 def main(user_prompt, verbose):
@@ -49,7 +50,12 @@ def main(user_prompt, verbose):
 
     if response.function_calls:
         function_call_part = response.function_calls[0]
-        print(f"Calling function: {function_call_part.name}({function_call_part.args})")
+        function_call_result = call_function(function_call_part, verbose)
+        try:
+            if verbose:
+                print(f"-> {function_call_result.parts[0].function_response.response}")
+        except:
+            raise Exception(f"Function call results missing necessary field(s): .parts[0].function_response.response")
     else:
         print(response.text)
 
