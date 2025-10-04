@@ -42,27 +42,37 @@ def main(user_prompt, verbose):
         types.Content(role="user", parts=[types.Part(text=user_prompt)]),
     ]
 
-    response = client.models.generate_content(
-        model="gemini-2.0-flash-001", 
-        contents=messages,
-        config=types.GenerateContentConfig(tools=[available_functions], system_instruction=system_prompt),
-    )
-
-    if response.function_calls:
-        function_call_part = response.function_calls[0]
-        function_call_result = call_function(function_call_part, verbose)
+    for _ in range(20):
         try:
-            if verbose:
-                print(f"-> {function_call_result.parts[0].function_response.response}")
-        except:
-            raise Exception(f"Function call results missing necessary field(s): .parts[0].function_response.response")
-    else:
-        print(response.text)
+            response = client.models.generate_content(
+                model="gemini-2.0-flash-001", 
+                contents=messages,
+                config=types.GenerateContentConfig(tools=[available_functions], system_instruction=system_prompt),
+            )
 
-    if verbose:
-        print(f"User prompt: {user_prompt}")
-        print(f"Prompt tokens: {response.usage_metadata.prompt_token_count}")
-        print(f"Response tokens: {response.usage_metadata.candidates_token_count}")
+            for candidate in response.candidates:
+                messages.append(candidate.content)
+
+            if response.function_calls:
+                function_call_part = response.function_calls[0]
+                function_call_result = call_function(function_call_part, verbose)
+                try:
+                    if verbose:
+                        print(f"-> {function_call_result.parts[0].function_response.response}")
+                    new_message = types.Content(role="user", parts=function_call_result.parts)
+                    messages.append(new_message)
+                except:
+                    raise Exception(f"Function call results missing necessary field(s): .parts[0].function_response.response")
+            else:
+                print(response.text)
+                break
+
+            if verbose:
+                print(f"User prompt: {user_prompt}")
+                print(f"Prompt tokens: {response.usage_metadata.prompt_token_count}")
+                print(f"Response tokens: {response.usage_metadata.candidates_token_count}")
+        except Exception as e:
+            print(f"Error: {e}")
 
 if __name__ == "__main__":
     if len(sys.argv) == 1:
