@@ -1,0 +1,1 @@
+Caution! This is a toy project for the purpose of learning about AI agents. There are only *very* simple security measures in place to restrict the agent to only acting in certain directories. If you wish to play around with this repo, do so carefully.
